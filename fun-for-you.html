@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A little something for you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6e4e1; --glow:#fff3ee; --paper:#fffaf6; --ink:#3b1a2b; --dim:#7d5566;
+  --rose:#b83a5a; --rose-soft:#f3c9d1; --gold:#b88a52; --line:#e4c3c3;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#1e0c19;--glow:#4a1d37;--paper:#2c1223;--ink:#f8e6e4;--dim:#cfa6b4;--rose:#ee7a98;--rose-soft:#4d2237;--gold:#e3b98a;--line:#5a2c44}
+}
+:root[data-theme="dark"]{--bg:#1e0c19;--glow:#4a1d37;--paper:#2c1223;--ink:#f8e6e4;--dim:#cfa6b4;--rose:#ee7a98;--rose-soft:#4d2237;--gold:#e3b98a;--line:#5a2c44}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; background:var(--bg) radial-gradient(ellipse at 50% 0%,var(--glow) 0,transparent 60%) no-repeat;
+  color:var(--ink); font-family:"Jost",system-ui,sans-serif; font-size:17px; line-height:1.6; overflow-x:hidden;
+}
+main{max-width:600px;margin:0 auto;padding:0 22px 70px}
+section{padding:58px 0 10px}
+section+section{border-top:1px solid var(--line);margin-top:48px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px}
+h1{font-size:clamp(46px,12vw,68px);font-style:italic}
+h2{font-size:clamp(32px,8vw,40px)}
+p{margin:0 0 20px;color:var(--dim)}
+.btn{
+  font:500 16px "Jost",sans-serif; background:var(--rose); color:#fff; border:0; border-radius:999px;
+  padding:13px 28px; cursor:pointer; transition:transform .15s,filter .15s;
+}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#ask{position:relative;height:130px}
+#ask .btn{position:absolute;left:0;top:0}
+#no{transition:left .25s,top .25s}
+#verdict{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:26px;color:var(--rose);min-height:36px;margin:0}
+/* heart catcher */
+#arena{position:relative;height:300px;border:1px solid var(--line);border-radius:4px;background:var(--paper);overflow:hidden;touch-action:manipulation;margin-bottom:16px}
+.hud{display:flex;justify-content:space-between;color:var(--dim);margin-bottom:10px}
+.h{position:absolute;top:0;font-size:34px;line-height:1;cursor:pointer;user-select:none;animation:fall linear forwards}
+.h.pop{animation:fade 1.4s ease-out forwards}
+@keyframes fall{from{transform:translateY(-44px)}to{transform:translateY(310px)}}
+@keyframes fade{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:none}100%{opacity:0}}
+/* wheel */
+.wheelbox{position:relative;width:min(300px,100%);aspect-ratio:1;margin:8px auto 20px}
+#wheel{position:absolute;inset:0;border-radius:50%;border:4px solid var(--rose);transition:transform 4.2s cubic-bezier(.12,.7,.15,1)}
+#wheel span{position:absolute;left:50%;top:50%;font-size:30px}
+.pin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:2;font-size:30px;line-height:1;color:var(--ink)}
+.result{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:28px;color:var(--rose);text-align:center;min-height:40px;margin:0 0 18px}
+.center{text-align:center}
+/* coupons */
+.coupons{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.cp{
+  text-align:left; font:inherit; color:var(--ink); background:var(--paper); border:2px dashed var(--rose);
+  border-radius:4px; padding:16px 14px; cursor:pointer; min-height:104px; position:relative; transition:transform .15s;
+}
+.cp:hover{transform:rotate(-1deg)}
+.cp b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;line-height:1.15;margin-bottom:4px}
+.cp small{color:var(--dim);font-size:14px}
+.cp.used{border-style:solid;border-color:var(--line);color:var(--dim)}
+.cp.used::after{
+  content:"Redeemed ♥"; position:absolute; right:10px; bottom:10px; color:var(--rose);
+  font:italic 600 20px "Cormorant Garamond",serif; border:2px solid var(--rose); padding:0 8px; transform:rotate(-8deg); animation:stamp .3s ease-out;
+}
+@keyframes stamp{from{transform:rotate(-8deg) scale(2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.jar{font-size:76px;line-height:1;text-align:center;margin:4px 0 14px;display:block;width:100%;background:none;border:0;cursor:pointer}
+.jar.wig{animation:wig .6s ease-in-out}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}50%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+.slip{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:22px 22px 20px;text-align:center;min-height:96px;margin:0 0 18px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:27px;line-height:1.3;color:var(--rose);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(120,30,60,.10)}
+.slip.new{animation:slip .45s ease-out}
+@keyframes slip{from{opacity:0;transform:translateY(16px) rotate(-3deg)}to{opacity:1;transform:none}}
+.hugs{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:34px;padding-top:26px;border-top:1px dashed var(--line)}
+.hugs span{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.jar.wig,.slip.new{animation:none}}
+.days{text-align:center;padding:10px 0 4px}
+.days .num{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(78px,24vw,124px);line-height:1;color:var(--rose)}
+.days .lbl{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;margin:0 0 10px;color:var(--ink)}
+.days .next{margin:0;font-size:16px}
+.moods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.moods .btn{padding:14px 10px}
+.moods .btn.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+.secret{display:block;margin:70px auto 0;background:none;border:0;color:var(--rose);opacity:.18;font-size:22px;cursor:pointer;padding:10px;transition:opacity .2s}
+.secret:hover,.secret:focus-visible{opacity:.7}
+#hint{display:block;text-align:center;font-size:14px;color:var(--dim);min-height:22px}
+.veil{position:fixed;inset:0;background:rgba(30,12,25,.65);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}
+.veil.show{display:flex}
+.veil .box{max-width:420px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:34px 26px 28px;text-align:center}
+.veil .box p{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:27px;line-height:1.35;color:var(--ink);margin:0 0 22px}
+.note{font-family:"Cormorant Garamond",Georgia,serif;font-size:27px;line-height:1.5;border-left:2px solid var(--rose);padding-left:20px;margin:0}
+.sign{display:block;margin-top:14px;font-style:italic;color:var(--rose)}
+.burst{position:fixed;bottom:-30px;font-size:28px;pointer-events:none;z-index:9;animation:rise 2.4s ease-out forwards}
+@keyframes rise{to{transform:translateY(-105vh) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#wheel{transition-duration:.01s}.burst{display:none}.cp.used::after{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+
+<section>
+  <h1 id="greet">Hey you.</h1>
+  <p id="intro">I made this just for you. No special occasion, just because. First, an important question.</p>
+  <p style="color:var(--ink);font-size:21px;margin-bottom:14px">Are you the best boyfriend in the world?</p>
+  <div id="ask">
+    <button class="btn" id="yes">Yes, obviously</button>
+    <button class="btn ghost" id="no" style="left:190px">No</button>
+  </div>
+  <p id="verdict" aria-live="polite"></p>
+</section>
+
+<section class="days">
+  <p class="lbl" style="margin-bottom:0">We’ve been in love for</p>
+  <div class="num" id="daynum" aria-live="polite">0</div>
+  <p class="lbl">days</p>
+  <p class="next" id="friendsms" style="margin-bottom:8px"></p>
+  <p class="next" id="nextms"></p>
+</section>
+
+<section>
+  <h2>Catch my hearts</h2>
+  <p>Tap as many as you can in 20 seconds. They’re all yours anyway.</p>
+  <div class="hud"><span id="score">Caught: 0</span><span id="time">20s</span></div>
+  <div id="arena"></div>
+  <button class="btn" id="play">Start</button>
+  <p id="catchmsg" style="margin:16px 0 0;color:var(--rose)"></p>
+</section>
+
+<section>
+  <h2>Spin for date night</h2>
+  <p>Can’t decide what we should do? Let fate pick.</p>
+  <div class="wheelbox">
+    <div class="pin" aria-hidden="true">▼</div>
+    <div id="wheel" aria-hidden="true"></div>
+  </div>
+  <p class="result" id="pick" aria-live="polite"></p>
+  <div class="center"><button class="btn" id="spin">Spin</button></div>
+</section>
+
+<section>
+  <h2>Reasons you’re adorable</h2>
+  <p>Tap the jar and pull out a little note.</p>
+  <button class="jar" id="jar" aria-label="Pull a note from the jar">🫙</button>
+  <div class="slip" id="slip" aria-live="polite">Tap the jar ♥</div>
+  <div class="center"><button class="btn" id="pull">Pull a note</button></div>
+  <div class="hugs">
+    <button class="btn ghost" id="hug">Send a hug 🤗</button>
+    <span id="hugmsg">Hugs sent: 0</span>
+  </div>
+</section>
+
+<section>
+  <h2>How are you feeling today?</h2>
+  <p>Tap one. I’ve got something for each mood.</p>
+  <div class="moods" id="moods"></div>
+  <div class="slip" id="moodslip" aria-live="polite">Pick a mood ♥</div>
+</section>
+
+<section>
+  <h2>Coupons, redeemable anytime</h2>
+  <p>Tap one to cash it in. No expiry date.</p>
+  <div class="coupons" id="coupons"></div>
+</section>
+
+<section>
+  <h2>One last thing</h2>
+  <p class="note" id="note"></p>
+</section>
+
+<button class="secret" id="secret" aria-label="A tiny hidden heart">♡</button>
+<span id="hint" aria-live="polite"></span>
+</main>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="Secret message">
+  <div class="box">
+    <p id="secrettext"></p>
+    <button class="btn" id="closeveil">Aww, close</button>
+  </div>
+</div>
+
+<script>
+/* ====== EDIT THIS SECTION TO MAKE IT YOURS ====== */
+var HIS_NAME  = "Babaye";        // used in the greeting
+var YOUR_NAME = "me";            // how you sign off
+var SECRET_NOTE = "You make ordinary days feel like the good ones. Thank you for being exactly who you are. I’m very lucky.";
+
+var DATES = [
+  ["🍕","Pizza night in"],["🎬","Movie marathon"],["🌅","Sunset walk"],["🎳","Bowling, loser pays"],
+  ["🍦","Ice cream run"],["🎮","Game night"],["🍳","Cook together"],["🌃","Late-night drive"]
+];
+var TOGETHER_SINCE = "2023-03-10";   // YYYY-MM-DD, the day you fell in love
+var FRIENDS_SINCE = "2021-02-21";    // YYYY-MM-DD, the day you became friends
+var SECRET_SURPRISE = "You found my hidden heart. Only someone who notices the little things would. Come find me for a kiss.";
+var MOODS = [
+  ["😊 Happy", "Yay! Your smile is my favorite thing. Stay that way, and tell me everything."],
+  ["😴 Tired", "Put your phone down and rest, Babaye. You’ve earned it. I’ll be here when you wake up."],
+  ["😤 Stressed", "Deep breath. Whatever it is, you can handle it, and you don’t have to do it alone."],
+  ["🥺 Missing you", "Same. Come here, and until then, imagine the biggest hug ever."]
+];
+var REASONS = [
+  "The way you laugh at your own jokes","Your sleepy voice in the morning","How you always check that I got home safe",
+  "Your hugs fix everything","You remember the little things","You’re secretly such a softie",
+  "The face you make when you’re hungry","You make ordinary days feel special"
+];
+var COUPONS = [
+  ["One free hug","Valid any time, no questions"],["Pick the movie","I won’t complain. Much."],
+  ["Breakfast in bed","Pancakes included"],["Massage coupon","Ten minutes, minimum"],
+  ["I’ll do the dishes","Yes, all of them"],["A day of your choice","I’ll follow your lead"]
+];
+/* ================================================ */
+
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+if (HIS_NAME !== "you") $("greet").textContent = "Hey " + HIS_NAME + ".";
+$("intro").textContent = "I made this just for you, " + HIS_NAME + ". No special occasion, just because. First, an important question.";
+$("note").innerHTML = esc(SECRET_NOTE) + '<span class="sign">Love, ' + esc(YOUR_NAME) + ' ♥</span>';
+
+/* confetti hearts */
+function burst(n){
+  if (reduce) return;
+  for (var i=0;i<n;i++){
+    var s = document.createElement("span");
+    s.className = "burst"; s.textContent = ["♥","💗","💕","💖"][i%4];
+    s.style.left = Math.random()*95 + "vw";
+    s.style.animationDelay = (Math.random()*0.6) + "s";
+    s.style.fontSize = (20 + Math.random()*22) + "px";
+    document.body.appendChild(s);
+    setTimeout(function(el){ return function(){ el.remove(); }; }(s), 3200);
+  }
+}
+
+/* 1. runaway No */
+var tries = 0;
+var taunts = ["Nice try.","Too slow.","Wrong answer, honey.","It’s not going to let you.","Just say yes.","The button knows the truth."];
+function dodge(e){
+  if (e) e.preventDefault();
+  var box = $("ask"), b = $("no");
+  var maxX = box.clientWidth - b.offsetWidth, maxY = box.clientHeight - b.offsetHeight;
+  b.style.left = Math.max(0, Math.random()*maxX) + "px";
+  b.style.top = Math.max(0, Math.random()*maxY) + "px";
+  $("verdict").textContent = taunts[tries++ % taunts.length];
+}
+$("no").addEventListener("mouseenter", dodge);
+$("no").addEventListener("touchstart", dodge, {passive:false});
+$("no").addEventListener("click", dodge);
+$("yes").onclick = function(){
+  $("verdict").textContent = "I knew it, " + HIS_NAME + ". Smart man.";
+  $("no").style.display = "none";
+  burst(26);
+};
+
+/* 2. heart catcher */
+var caught = 0, left = 20, running = false, timer, spawner;
+var arena = $("arena");
+function spawn(){
+  var h = document.createElement("span");
+  h.className = "h" + (reduce ? " pop" : "");
+  h.textContent = ["♥","💗","💖"][Math.floor(Math.random()*3)];
+  h.style.left = Math.random()*(arena.clientWidth-40) + "px";
+  if (reduce) h.style.top = Math.random()*(arena.clientHeight-40) + "px";
+  else h.style.animationDuration = (2.2 + Math.random()*1.8) + "s";
+  var take = function(e){ e.preventDefault(); if (!h.parentNode) return; caught++; $("score").textContent = "Caught: " + caught; h.remove(); };
+  h.addEventListener("pointerdown", take);
+  h.addEventListener("animationend", function(){ h.remove(); });
+  arena.appendChild(h);
+}
+function stop(){
+  running = false; clearInterval(timer); clearInterval(spawner);
+  arena.innerHTML = "";
+  var m = caught >= 22 ? "Heart-catching legend. I’m impressed." : caught >= 12 ? "Not bad at all. You’ve got good hands." : "You can’t catch them all, but you already have mine.";
+  $("catchmsg").textContent = caught + " hearts. " + m;
+  $("play").textContent = "Play again"; $("play").disabled = false;
+  if (caught >= 12) burst(14);
+}
+$("play").onclick = function(){
+  if (running) return;
+  running = true; caught = 0; left = 20;
+  $("score").textContent = "Caught: 0"; $("time").textContent = "20s"; $("catchmsg").textContent = "";
+  $("play").disabled = true;
+  spawner = setInterval(spawn, reduce ? 800 : 520);
+  timer = setInterval(function(){ left--; $("time").textContent = left + "s"; if (left <= 0) stop(); }, 1000);
+};
+
+/* 3. date wheel */
+var N = DATES.length, seg = 360 / N, rot = 0, spinning = false;
+(function(){
+  var stops = [];
+  for (var i=0;i<N;i++){
+    stops.push((i%2 ? "var(--rose-soft)" : "var(--paper)") + " " + (i*seg) + "deg " + ((i+1)*seg) + "deg");
+  }
+  var w = $("wheel");
+  w.style.background = "conic-gradient(" + stops.join(",") + ")";
+  DATES.forEach(function(d,i){
+    var a = i*seg + seg/2, s = document.createElement("span");
+    s.textContent = d[0];
+    s.style.transform = "translate(-50%,-50%) rotate("+a+"deg) translateY(-"+ (w.clientWidth*0.36) +"px) rotate(-"+a+"deg)";
+    w.appendChild(s);
+  });
+})();
+$("spin").onclick = function(){
+  if (spinning) return;
+  spinning = true; $("pick").textContent = "";
+  var t = Math.floor(Math.random()*N), jitter = (Math.random()-.5)*seg*0.6;
+  var target = 360 - (t*seg + seg/2 + jitter);
+  var delta = ((target - (rot % 360)) + 360) % 360;
+  rot += 360*5 + delta;
+  $("wheel").style.transform = "rotate(" + rot + "deg)";
+  setTimeout(function(){
+    spinning = false;
+    $("pick").textContent = DATES[t][0] + " " + DATES[t][1] + "!";
+    burst(8);
+  }, reduce ? 100 : 4300);
+};
+
+/* cute: reason jar + hugs */
+var bag = [];
+function pull(){
+  if (!bag.length) bag = REASONS.slice().sort(function(){ return Math.random()-.5; });
+  var s = $("slip");
+  s.textContent = bag.pop();
+  s.classList.remove("new"); void s.offsetWidth; s.classList.add("new");
+  var j = $("jar"); j.classList.remove("wig"); void j.offsetWidth; j.classList.add("wig");
+}
+$("jar").onclick = pull; $("pull").onclick = pull;
+var hugs = 0;
+$("hug").onclick = function(){
+  hugs++;
+  var m = hugs === 1 ? "Hugs sent: 1. Received with love." : hugs === 5 ? "Hugs sent: 5. Okay, you’re spoiling me." : hugs === 10 ? "Hugs sent: 10. Come here, I’ll hug you for real." : "Hugs sent: " + hugs;
+  $("hugmsg").textContent = m; burst(3);
+};
+
+/* days together */
+(function(){
+  var p = TOGETHER_SINCE.split("-"), start = new Date(+p[0], +p[1]-1, +p[2]), now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var days = isNaN(start) ? 0 : Math.max(0, Math.round((today - start) / 86400000));
+  var el = $("daynum");
+  if (reduce || days < 2) el.textContent = days.toLocaleString();
+  else {
+    var t0 = performance.now(), dur = 1400;
+    (function tick(t){
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(days * e).toLocaleString();
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  var fp = FRIENDS_SINCE.split("-"), fstart = new Date(+fp[0], +fp[1]-1, +fp[2]);
+  if (!isNaN(fstart)){
+    var fdays = Math.max(0, Math.round((today - fstart) / 86400000));
+    $("friendsms").textContent = "We were friends first, since " + fstart.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"}) + ". That’s " + fdays.toLocaleString() + " days of knowing each other.";
+  }
+  if (isNaN(start)) return;
+  var toHundred = 100 - (days % 100);
+  var ann = new Date(today.getFullYear(), start.getMonth(), start.getDate());
+  if (ann <= today) ann = new Date(today.getFullYear()+1, start.getMonth(), start.getDate());
+  var toAnn = Math.round((ann - today) / 86400000);
+  $("nextms").textContent = toAnn <= toHundred
+    ? "Our next anniversary is in " + toAnn + " day" + (toAnn===1?"":"s") + " ♥"
+    : "Day " + (days + toHundred).toLocaleString() + " is in " + toHundred + " day" + (toHundred===1?"":"s") + " ♥";
+})();
+
+/* mood button */
+MOODS.forEach(function(m){
+  var b = document.createElement("button");
+  b.className = "btn ghost"; b.textContent = m[0];
+  b.onclick = function(){
+    document.querySelectorAll("#moods .btn").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    var s = $("moodslip"); s.textContent = m[1];
+    s.classList.remove("new"); void s.offsetWidth; s.classList.add("new");
+  };
+  $("moods").appendChild(b);
+});
+
+/* hidden surprises */
+var taps = 0, hints = ["Hm?", "You’re onto something…", "Keep going…", "Almost…"];
+$("secret").onclick = function(){
+  taps++;
+  if (taps < 5){ $("hint").textContent = hints[taps-1]; return; }
+  taps = 0; $("hint").textContent = "";
+  $("secrettext").textContent = SECRET_SURPRISE;
+  $("veil").classList.add("show"); $("closeveil").focus(); burst(24);
+};
+$("closeveil").onclick = function(){ $("veil").classList.remove("show"); $("secret").focus(); };
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") $("veil").classList.remove("show"); });
+var gt = 0, gname = $("greet").textContent;
+$("greet").onclick = function(){
+  gt++;
+  if (gt === 3){ $("greet").textContent = "Hehe, that tickles."; burst(5); setTimeout(function(){ $("greet").textContent = gname; gt = 0; }, 2200); }
+};
+
+/* 4. coupons */
+COUPONS.forEach(function(c){
+  var b = document.createElement("button");
+  b.className = "cp";
+  b.innerHTML = "<b>" + esc(c[0]) + "</b><small>" + esc(c[1]) + "</small>";
+  b.onclick = function(){ if (!b.classList.contains("used")){ b.classList.add("used"); burst(6); } };
+  $("coupons").appendChild(b);
+});
+</script>
+</body>
+</html>
